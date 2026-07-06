@@ -47,18 +47,39 @@ loop_speciation <- function(config, data, vars) {
     if(!length(species[["abundance"]])) {
       next()
     }
+
+
     # define occupied cells by species
     species_presence <- names(species[["abundance"]])
+    # store length here to stop recalculating
+    len_sp <- length(species_presence)
+
 
     ##calling RCPP function to define physical clusters
-    if ( length(species_presence)==1 ){#check if only one cell is occupied
+    if ( len_sp==1 ){#check if only one cell is occupied
       clu_geo_spi_ti <- 1
     }else{
-      distances <- config$gen3sis$dispersal$get_dispersal_values(length(species_presence), species, data$landscape, config)
+      distances <- config$gen3sis$dispersal$get_dispersal_values(len_sp, species, data$landscape, config)
 
-      permutation <- sample(1:length(species_presence), length(species_presence))
-      clu_geo_spi_ti <- Tdbscan_variable(data$distance_matrix[species_presence[permutation],species_presence[permutation],
-                                                            drop=FALSE], distances, 1)
+      permutation <- sample(1:len_sp, len_sp)
+      
+      
+      # 22/05/26 edits: add timer to slow function
+      startTime <- Sys.time()
+      cat("\nspeciation.R:\nlength(species_presence) == ", len_sp, "\n")
+        
+      # if(len_sp<2000){
+      # clu_geo_spi_ti <- Tdbscan_variable(data$distance_matrix[species_presence[permutation],species_presence[permutation],
+      #                                                       drop=FALSE], distances, 1)
+      # }else{
+      clu_geo_spi_ti <- Tdbscan_variable_parallel(data$distance_matrix[species_presence[permutation],species_presence[permutation],
+                                                    drop=FALSE], distances, 1)
+      # }
+
+      endTime <- Sys.time()
+      elapsed <- as.numeric(endTime - startTime, units = "secs")
+      cat("Time in & out of C: ", elapsed, " secs\n") 
+      
       clu_geo_spi_ti <- clu_geo_spi_ti[order(permutation)]
     }
 

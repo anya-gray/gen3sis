@@ -82,6 +82,19 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// Tdbscan_variable_parallel
+IntegerVector Tdbscan_variable_parallel(const NumericMatrix& D, const NumericVector& distances, int minPts);
+RcppExport SEXP _gen3sis_Tdbscan_variable_parallel(SEXP DSEXP, SEXP distancesSEXP, SEXP minPtsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const NumericMatrix& >::type D(DSEXP);
+    Rcpp::traits::input_parameter< const NumericVector& >::type distances(distancesSEXP);
+    Rcpp::traits::input_parameter< int >::type minPts(minPtsSEXP);
+    rcpp_result_gen = Rcpp::wrap(Tdbscan_variable_parallel(D, distances, minPts));
+    return rcpp_result_gen;
+END_RCPP
+}
 // get_distance_matrix
 Rcpp::NumericMatrix get_distance_matrix(const IntegerVector habitable_cells, const int num_cells, const IntegerVector dist_p, const IntegerVector dist_i, const NumericVector dist_x, const double max_distance);
 RcppExport SEXP _gen3sis_get_distance_matrix(SEXP habitable_cellsSEXP, SEXP num_cellsSEXP, SEXP dist_pSEXP, SEXP dist_iSEXP, SEXP dist_xSEXP, SEXP max_distanceSEXP) {
@@ -106,6 +119,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_gen3sis_is_any_f", (DL_FUNC) &_gen3sis_is_any_f, 1},
     {"_gen3sis_Tdbscan", (DL_FUNC) &_gen3sis_Tdbscan, 3},
     {"_gen3sis_Tdbscan_variable", (DL_FUNC) &_gen3sis_Tdbscan_variable, 3},
+    {"_gen3sis_Tdbscan_variable_parallel", (DL_FUNC) &_gen3sis_Tdbscan_variable_parallel, 3},
     {"_gen3sis_get_distance_matrix", (DL_FUNC) &_gen3sis_get_distance_matrix, 6},
     {NULL, NULL, 0}
 };

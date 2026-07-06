@@ -25,6 +25,10 @@ Tdbscan_variable <- function(D, distances, minPts) {
     .Call(`_gen3sis_Tdbscan_variable`, D, distances, minPts)
 }
 
+Tdbscan_variable_parallel <- function(D, distances, minPts) {
+    .Call(`_gen3sis_Tdbscan_variable_parallel`, D, distances, minPts)
+}
+
 get_distance_matrix <- function(habitable_cells, num_cells, dist_p, dist_i, dist_x, max_distance) {
     .Call(`_gen3sis_get_distance_matrix`, habitable_cells, num_cells, dist_p, dist_i, dist_x, max_distance)
 }
