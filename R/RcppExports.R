@@ -5,18 +5,6 @@ getEntities <- function(ma) {
     .Call(`_gen3sis_getEntities`, ma)
 }
 
-epsN <- function(LP, d1) {
-    .Call(`_gen3sis_epsN`, LP, d1)
-}
-
-conc <- function(x, y) {
-    .Call(`_gen3sis_conc`, x, y)
-}
-
-is_any_f <- function(x) {
-    .Call(`_gen3sis_is_any_f`, x)
-}
-
 Tdbscan <- function(D, d1, minPts) {
     .Call(`_gen3sis_Tdbscan`, D, d1, minPts)
 }

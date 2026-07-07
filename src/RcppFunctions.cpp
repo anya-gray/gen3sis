@@ -27,6 +27,10 @@ using namespace std::chrono;
 // extracted from rcpp.gen.dist.clusters
 // [[Rcpp::export]]
 IntegerVector getEntities(NumericMatrix ma) {
+
+  auto start = high_resolution_clock::now();
+
+
   int rows = ma.rows();
   int entity = 0;
   IntegerVector entities(rows, 0);
@@ -46,24 +50,26 @@ IntegerVector getEntities(NumericMatrix ma) {
       }
     }
   }
+  
+  auto stop = high_resolution_clock::now();
+  auto duration = duration_cast<microseconds>(stop - start);
+  cout << "Inside getEntities(): t = " << duration.count()/1000000.0 << " secs" << endl;
+
   return(entities);
 }
 
 
 ///////// part of tdbscan
 // Find points closer than eps from P
-// [[Rcpp::export]]
-IntegerVector epsN(NumericVector LP, double d1){
+// // [[Rcpp::export]]
+inline IntegerVector epsN(NumericVector LP, double d1){
   
   // hunch: creating the vector of indices just to discard most of them again is very slow
 
-
   // auto start = high_resolution_clock::now();
 
-  // ORIGINAL
   // point indices (1,2,3,..., n) to give all local points within eps indices  
   IntegerVector epsP = seq(1, LP.size());
-
   
   // auto stop = high_resolution_clock::now();
   // auto duration = duration_cast<microseconds>(stop - start);
@@ -71,40 +77,20 @@ IntegerVector epsN(NumericVector LP, double d1){
   return epsP[LP <= d1];
 
 
-  // ALTERNATIVE TEST FUNCTION 1
-  // int n = LP.size();
-  // IntegerVector out(n);
-  // int k = 0;
-
-  // for (int i = 0; i < n; ++i) {
-  //   if (LP[i] <= d1) {
-  //     out[k++] = i+1; 
-  //   }
-  // }
-
-  // out.erase(out.begin() + k, out.end());
-
-
-  // auto stop = high_resolution_clock::now();
-  // auto duration = duration_cast<microseconds>(stop - start);
-  // cout << "Inside epsN(): t = " << duration.count()/1000000.0 << " secs for n=" << n << endl;
-  // return out;
-
-
 }
 
 ///////// Why this conc if it is a function
 //Concatenate IntegerVectors
-// [[Rcpp::export]]
-IntegerVector conc(IntegerVector x, IntegerVector y){
+// // [[Rcpp::export]]
+inline IntegerVector conc(IntegerVector x, IntegerVector y){
   IntegerVector out=no_init(x.size()+y.size());
   std::merge( x.begin(), x.end(), y.begin(), y.end(), out.begin() ) ;
   return out;
 }
 
 ////////// Returns 1 or 0 if any value of x is T/F
-// [[Rcpp::export]]
-bool is_any_f(LogicalVector x){
+// // [[Rcpp::export]]
+inline bool is_any_f(LogicalVector x){
   return is_true(any(x == false));
 }
 
@@ -113,6 +99,10 @@ bool is_any_f(LogicalVector x){
 // Expand cluster
 // [[Rcpp::export]]
 IntegerVector Tdbscan(NumericMatrix D, double d1, double minPts){
+
+  auto start = high_resolution_clock::now();
+
+
   int C = 0;
   int n = D.nrow();
   IntegerVector PC(n);
@@ -159,6 +149,13 @@ IntegerVector Tdbscan(NumericMatrix D, double d1, double minPts){
       }
     }
   }
+
+
+  auto stop = high_resolution_clock::now();
+  auto duration = duration_cast<microseconds>(stop - start);
+  cout << "Inside Tdbscan(): t = " << duration.count()/1000000.0 << " secs" << endl;
+
+
   return PC;
 }
 
@@ -294,8 +291,8 @@ IntegerVector Tdbscan_variable(NumericMatrix D, NumericVector distances, double 
     }
   }
   auto stop = high_resolution_clock::now();
-  auto duration = duration_cast<milliseconds>(stop - start);
-  cout << "Inside Tdbscan_variable(): t = " << duration.count()/1000.0 << " secs" << endl;
+  auto duration = duration_cast<microseconds>(stop - start);
+  cout << "Inside Tdbscan_variable(): t = " << duration.count()/1000000.0 << " secs" << endl;
   return PC;
 }
 
@@ -329,6 +326,9 @@ inline std::vector<int> find_neighbours_cpp(const NumericMatrix& D, int i, doubl
 IntegerVector Tdbscan_variable_parallel(const NumericMatrix& D,
                                             const NumericVector& distances,
                                             int minPts) {
+
+  auto start = high_resolution_clock::now();
+
   int n = D.nrow();
   if (distances.size() != n) stop("distances must have length nrow(D)");
 
@@ -338,7 +338,7 @@ IntegerVector Tdbscan_variable_parallel(const NumericMatrix& D,
   // in parallel, find the neighbour indices for each row
   // *** keeping everything in C++ native dtypes
   #ifdef _OPENMP
-  #pragma omp parallel for schedule(static)
+  #pragma omp parallel for schedule(dynamic)
   #endif
   for (int i = 0; i < n; ++i) {
     neighbours[i] = find_neighbours_cpp(D, i, distances[i]);
@@ -407,6 +407,11 @@ IntegerVector Tdbscan_variable_parallel(const NumericMatrix& D,
       if (cluster[j] == 0) cluster[j] = C;
     }
   }
+
+  
+  auto stop = high_resolution_clock::now();
+  auto duration = duration_cast<microseconds>(stop - start);
+  cout << "Inside Tdbscan_variable_parallel(): t = " << duration.count()/1000000.0 << " secs" << endl;
 
   // return back in an Rcpp dtype
   return wrap(cluster);

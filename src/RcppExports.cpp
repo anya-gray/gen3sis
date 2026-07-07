@@ -21,41 +21,6 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// epsN
-IntegerVector epsN(NumericVector LP, double d1);
-RcppExport SEXP _gen3sis_epsN(SEXP LPSEXP, SEXP d1SEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type LP(LPSEXP);
-    Rcpp::traits::input_parameter< double >::type d1(d1SEXP);
-    rcpp_result_gen = Rcpp::wrap(epsN(LP, d1));
-    return rcpp_result_gen;
-END_RCPP
-}
-// conc
-IntegerVector conc(IntegerVector x, IntegerVector y);
-RcppExport SEXP _gen3sis_conc(SEXP xSEXP, SEXP ySEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< IntegerVector >::type x(xSEXP);
-    Rcpp::traits::input_parameter< IntegerVector >::type y(ySEXP);
-    rcpp_result_gen = Rcpp::wrap(conc(x, y));
-    return rcpp_result_gen;
-END_RCPP
-}
-// is_any_f
-bool is_any_f(LogicalVector x);
-RcppExport SEXP _gen3sis_is_any_f(SEXP xSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< LogicalVector >::type x(xSEXP);
-    rcpp_result_gen = Rcpp::wrap(is_any_f(x));
-    return rcpp_result_gen;
-END_RCPP
-}
 // Tdbscan
 IntegerVector Tdbscan(NumericMatrix D, double d1, double minPts);
 RcppExport SEXP _gen3sis_Tdbscan(SEXP DSEXP, SEXP d1SEXP, SEXP minPtsSEXP) {
@@ -114,9 +79,6 @@ END_RCPP
 
 static const R_CallMethodDef CallEntries[] = {
     {"_gen3sis_getEntities", (DL_FUNC) &_gen3sis_getEntities, 1},
-    {"_gen3sis_epsN", (DL_FUNC) &_gen3sis_epsN, 2},
-    {"_gen3sis_conc", (DL_FUNC) &_gen3sis_conc, 2},
-    {"_gen3sis_is_any_f", (DL_FUNC) &_gen3sis_is_any_f, 1},
     {"_gen3sis_Tdbscan", (DL_FUNC) &_gen3sis_Tdbscan, 3},
     {"_gen3sis_Tdbscan_variable", (DL_FUNC) &_gen3sis_Tdbscan_variable, 3},
     {"_gen3sis_Tdbscan_variable_parallel", (DL_FUNC) &_gen3sis_Tdbscan_variable_parallel, 3},
